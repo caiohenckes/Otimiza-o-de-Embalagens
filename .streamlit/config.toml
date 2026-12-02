@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#D95D24"
+backgroundColor = "#F4EFE6"
+secondaryBackgroundColor = "#E8DEC8"
+textColor = "#26211D"
+borderColor = "#26211D"
+baseRadius = "2px"
+showWidgetBorder = true
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap"
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;900&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap"
