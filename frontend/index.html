@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAIXA ÓTIMA — Dashboard Técnico (Cálculo II)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': 'var(--color-canvas)',
+            'panel': 'var(--color-panel)',
+            'panel-alt': 'var(--color-panel-alt)',
+            'ink': 'var(--color-ink)',
+            'ink-muted': 'var(--color-ink-muted)',
+            'highlight': 'var(--color-highlight)',
+            'coral': 'var(--color-coral)',
+            'teal': 'var(--color-teal)'
+          },
+          fontFamily: {
+            'display': ['"Barlow Condensed"', 'sans-serif'],
+            'mono': ['"IBM Plex Mono"', 'monospace'],
+            'body': ['"IBM Plex Mono"', 'monospace']
+          },
+          borderRadius: {
+            'none': '0px',
+            'DEFAULT': '0px'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    :root {
+      --color-canvas: #F7F6F0;
+      --color-panel: #FFFFFF;
+      --color-panel-alt: #FAF9F4;
+      --color-ink: #111111;
+      --color-ink-muted: #52524E;
+      --color-highlight: #FCE855;
+      --color-coral: #F27D72;
+      --color-teal: #2BA69A;
+      --color-iso-side: #EAE8DF;
+      --color-iso-front: #FAF9F4;
+      --color-iso-top: #FFFFFF;
+      --color-highlight-ink: #111111;
+    }
+
+    html.dark {
+      --color-canvas: #141413;
+      --color-panel: #1E1D1B;
+      --color-panel-alt: #262522;
+      --color-ink: #F2F0E8;
+      --color-ink-muted: #A6A39B;
+      --color-highlight: #FCE855;
+      --color-coral: #F27D72;
+      --color-teal: #34C3B5;
+      --color-iso-side: #2E2C28;
+      --color-iso-front: #262522;
+      --color-iso-top: #383631;
+      --color-highlight-ink: #111111;
+    }
+
+    [hidden] { display: none !important; }
+    * { border-radius: 0px !important; }
+
+    /* Garante contraste alto de texto preto sobre blocos amarelos mesmo no Modo Escuro */
+    .on-highlight, .on-highlight * {
+      color: var(--color-highlight-ink) !important;
+      border-color: #111111 !important;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--color-ink);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 20px;
+      background: #FCE855;
+      border: 2px solid #111111;
+      cursor: pointer;
+    }
+    select option {
+      background-color: var(--color-panel);
+      color: var(--color-ink);
+    }
+    .katex-display {
+      margin: 0.35rem 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .katex, .katex * {
+      color: var(--color-ink);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-mono antialiased selection:bg-highlight selection:text-[#111111]">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- BARRA LATERAL ESQUERDA FIXA -->
+    <aside class="w-full lg:w-[256px] shrink-0 bg-panel border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-ink flex flex-col justify-between">
+      <div>
+        <!-- TOPO AMARELO DA MARCA -->
+        <div class="bg-highlight on-highlight border-b-[1.5px] border-ink p-5">
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="font-display text-[32px] leading-none font-extrabold uppercase tracking-tight">CAIXA ÓTIMA</h1>
+            <span class="font-mono text-[11px] font-bold uppercase px-1.5 py-0.5 border-[1.5px] border-[#111111] bg-[#FFFFFF]">V2.4</span>
+          </div>
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-widest mt-1.5">CÁLCULO II · ENGENHARIA</p>
+        </div>
+
+        <!-- GRUPOS DE NAVEGAÇÃO -->
+        <nav aria-label="Navegação principal" class="p-4 flex flex-col gap-2">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-ink-muted mb-1">MÓDULOS DO SISTEMA</span>
+          <button type="button" data-nav="otimizacao" class="nav-btn w-full text-left px-3 py-2.5 border-[1.5px] border-ink bg-ink text-panel transition-colors">
+            <span class="block font-display text-[17px] font-bold uppercase leading-tight tracking-wide">OTIMIZAÇÃO</span>
+            <span class="block font-mono text-[10px] opacity-80 mt-0.5">Pedido &amp; Calculadora</span>
+          </button>
+          <button type="button" data-nav="catalogo" class="nav-btn w-full text-left px-3 py-2.5 border-[1.5px] border-ink bg-panel text-ink hover:bg-panel-alt transition-colors">
+            <span class="block font-display text-[17px] font-bold uppercase leading-tight tracking-wide">CATÁLOGO 250</span>
+            <span class="block font-mono text-[10px] text-ink-muted mt-0.5">Itens, quantidades e folga</span>
+          </button>
+          <button type="button" data-nav="sensibilidade" class="nav-btn w-full text-left px-3 py-2.5 border-[1.5px] border-ink bg-panel text-ink hover:bg-panel-alt transition-colors">
+            <span class="block font-display text-[17px] font-bold uppercase leading-tight tracking-wide">SENSIBILIDADE</span>
+            <span class="block font-mono text-[10px] text-ink-muted mt-0.5">Curvas, altura e cenários</span>
+          </button>
+          <button type="button" data-nav="prova" class="nav-btn w-full text-left px-3 py-2.5 border-[1.5px] border-ink bg-panel text-ink hover:bg-panel-alt transition-colors">
+            <span class="block font-display text-[17px] font-bold uppercase leading-tight tracking-wide">PROVA LAGRANGE</span>
+            <span class="block font-mono text-[10px] text-ink-muted mt-0.5">LaTeX, KKT, Hessianas, SLSQP</span>
+          </button>
+          <button type="button" data-nav="logistica" class="nav-btn w-full text-left px-3 py-2.5 border-[1.5px] border-ink bg-panel text-ink hover:bg-panel-alt transition-colors">
+            <span class="block font-display text-[17px] font-bold uppercase leading-tight tracking-wide">LOGÍSTICA</span>
+            <span class="block font-mono text-[10px] text-ink-muted mt-0.5">Altura e reforço de papelão</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- RODAPÉ DA BARRA LATERAL -->
+      <div class="p-4 border-t border-dashed border-ink bg-panel-alt">
+        <div class="flex items-center justify-between text-[11px] font-semibold uppercase">
+          <span>ITENS ATIVOS</span>
+          <span id="sidebar-item-count" class="tabular-nums px-1.5 py-0.5 bg-highlight on-highlight border border-ink">0 UN</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-ink-muted uppercase mt-2">
+          <span>FOLGA</span>
+          <span id="sidebar-slack" class="tabular-nums font-bold text-ink">1.20x</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-ink-muted uppercase mt-2">
+          <span>API PYTHON</span>
+          <span id="sidebar-api-status" class="tabular-nums font-bold text-teal">CONECTANDO</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- BARRA SUPERIOR -->
+      <header class="bg-panel border-b-[1.5px] border-ink px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h2 id="topbar-title" class="font-display text-[22px] font-extrabold uppercase tracking-wide">OTIMIZAÇÃO</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="quick-search" type="search" placeholder="Busca rápida no catálogo..." aria-label="Busca rápida no catálogo" class="w-56 px-3 py-1.5 bg-panel-alt border-[1.5px] border-ink font-mono text-[12px] text-ink placeholder:text-ink-muted focus:bg-panel focus:ring-0 focus:border-ink">
+          <select id="batch-selector" aria-label="Seletor de lote" class="pl-3 pr-8 py-1.5 bg-highlight on-highlight border-[1.5px] border-ink font-mono text-[12px] font-bold uppercase focus:ring-0 focus:border-ink">
+            <option value="1000">LOTE: 1.000 CAIXAS</option>
+            <option value="10000">LOTE: 10.000 CAIXAS</option>
+          </select>
+          <button id="theme-toggle" type="button" aria-label="Alternar modo claro e modo escuro" class="px-3 py-1.5 bg-panel border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase text-ink hover:bg-panel-alt transition-colors">
+            MODO ESCURO
+          </button>
+        </div>
+      </header>
+
+      <!-- BANNER DE ERRO / INVIABILIDADE DA API -->
+      <div id="api-alert" hidden class="mx-6 mt-5 p-3.5 bg-coral text-[#111111] border-[1.5px] border-ink font-mono text-[12px] flex items-center justify-between gap-3">
+        <div>
+          <span class="font-bold uppercase block text-[11px]">AVISO DO MOTOR DE OTIMIZAÇÃO</span>
+          <span id="api-alert-msg"></span>
+        </div>
+        <button id="api-alert-fix" type="button" hidden class="shrink-0 px-3 py-1 bg-[#FFFFFF] text-[#111111] border-[1.5px] border-[#111111] font-bold text-[11px] uppercase">
+          AJUSTAR PRATELEIRA
+        </button>
+      </div>
+
+      <!-- CONTEÚDO DAS SEÇÕES -->
+      <main class="flex-1 p-6 flex flex-col gap-6">
+        <!-- ======================================================= -->
+        <!-- SEÇÃO 1: OTIMIZAÇÃO (TELA PRINCIPAL) -->
+        <!-- ======================================================= -->
+        <section id="view-otimizacao" class="flex flex-col gap-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-dashed border-ink">
+            <div class="flex flex-wrap items-center gap-3">
+              <h3 class="font-display text-[24px] font-extrabold uppercase leading-none tracking-tight">PAINEL DE OTIMIZAÇÃO DE EMBALAGEM</h3>
+              <span class="px-2.5 py-1 bg-highlight on-highlight border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase">MODELO LAGRANGE + KKT + SLSQP</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="quick-height" aria-label="Limite de altura rápido" class="pl-2.5 pr-7 py-1.5 bg-panel border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase text-ink focus:ring-0">
+                <option value="auto">ALTURA: AUTOMÁTICA</option>
+                <option value="shelf" id="quick-height-shelf-opt">ALTURA: PRATELEIRA (22 CM)</option>
+                <option value="fixed" id="quick-height-fixed-opt">ALTURA: FIXA (18 CM)</option>
+              </select>
+              <select id="quick-cardboard" aria-label="Tipo de papelão rápido" class="pl-2.5 pr-7 py-1.5 bg-panel border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase text-ink focus:ring-0">
+                <option value="6.50">ONDA SIMPLES (R$ 6,50/M²)</option>
+                <option value="11.80">ONDA DUPLA (R$ 11,80/M²)</option>
+                <option value="18.50">TRIPLA ONDA (R$ 18,50/M²)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- LINHA SUPERIOR: 4 CARTÕES DE KPI -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+            <article class="bg-highlight on-highlight border-[1.5px] border-ink p-4 flex flex-col justify-between gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider">CUSTO ÓTIMO UNITÁRIO</span>
+              <div>
+                <p id="kpi1-cost" class="font-mono text-[28px] font-bold leading-none tabular-nums">--</p>
+                <p id="kpi1-diff" class="font-mono text-[11px] font-semibold uppercase mt-2 tabular-nums">--</p>
+              </div>
+            </article>
+            <article class="bg-panel border-[1.5px] border-ink p-4 flex flex-col justify-between gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">DIMENSÕES (X · Y · Z)</span>
+              <div>
+                <p id="kpi2-dims" class="font-mono text-[15px] font-bold leading-tight tabular-nums whitespace-nowrap">--</p>
+                <p id="kpi2-regime" class="font-mono text-[11px] text-ink-muted uppercase mt-2">--</p>
+              </div>
+            </article>
+            <article class="bg-panel border-[1.5px] border-ink p-4 flex flex-col justify-between gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">VOLUME CONSOLIDADO</span>
+              <div>
+                <p id="kpi3-vol" class="font-mono text-[26px] font-bold leading-none tabular-nums">--</p>
+                <p id="kpi3-bounds" class="font-mono text-[11px] text-ink-muted uppercase mt-2 tabular-nums">--</p>
+              </div>
+            </article>
+            <article class="bg-panel border-[1.5px] border-ink p-4 flex flex-col justify-between gap-3">
+              <span id="kpi4-label" class="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">ECONOMIA EM LOTE (1.000)</span>
+              <div>
+                <p id="kpi4-sav" class="font-mono text-[26px] font-bold leading-none tabular-nums">--</p>
+                <p id="kpi4-sub" class="font-mono text-[11px] text-ink-muted uppercase mt-2 tabular-nums">--</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- LINHA INFERIOR: 2 COLUNAS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-dashed border-ink pb-3">
+                  <h4 class="font-display text-[19px] font-bold uppercase">PROJEÇÃO PROPORCIONAL DA CAIXA (COTAS X, Y, Z)</h4>
+                  <span id="box-area-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 bg-panel-alt border border-ink tabular-nums">--</span>
+                </div>
+                <div class="w-full flex items-center justify-center bg-panel-alt border border-ink p-3">
+                  <svg id="iso-svg" viewBox="0 0 600 290" class="w-full max-w-[540px] h-auto" role="img" aria-label="Projeção isométrica da caixa ótima"></svg>
+                </div>
+              </article>
+
+              <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between border-b border-dashed border-ink pb-2">
+                  <h4 class="font-display text-[19px] font-bold uppercase">CURVA DE CUSTO C(X) E PONTO DE MÍNIMO</h4>
+                  <span class="font-mono text-[11px] font-bold uppercase text-teal">OTIMIZAÇÃO CONVEXA (PYTHON)</span>
+                </div>
+                <svg id="mini-cx-svg" viewBox="0 0 560 190" class="w-full h-auto" role="img" aria-label="Curva de custo C(x)"></svg>
+              </article>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b border-dashed border-ink pb-3">
+                  <h4 class="font-display text-[19px] font-bold uppercase">COMPARATIVO DE CENÁRIOS (R$)</h4>
+                  <div class="flex items-center gap-3 font-mono text-[10px] font-bold uppercase">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block bg-teal border border-ink"></span> ÓTIMO</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block bg-coral border border-ink"></span> PADRÃO</span>
+                  </div>
+                </div>
+                <svg id="bar-scenarios-svg" viewBox="0 0 420 195" class="w-full h-auto" role="img" aria-label="Gráfico de barras comparativo de cenários"></svg>
+              </article>
+
+              <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col justify-between gap-4 flex-1">
+                <div>
+                  <div class="flex items-center justify-between border-b border-dashed border-ink pb-2 mb-3">
+                    <h4 class="font-display text-[19px] font-bold uppercase">RESUMO DO PEDIDO E EMBALAGEM</h4>
+                    <button type="button" id="btn-go-catalog" class="px-2 py-1 bg-highlight on-highlight border border-ink font-mono text-[10px] font-bold uppercase hover:bg-ink hover:text-panel transition-colors">EDITAR ITENS</button>
+                  </div>
+                  <div id="summary-order-list" class="flex flex-col gap-2"></div>
+                </div>
+                <div class="p-3 bg-panel-alt border border-ink font-mono text-[12px] leading-relaxed">
+                  <span class="block text-[10px] font-bold uppercase text-ink-muted mb-1">SÍNTESE TÉCNICA</span>
+                  <p id="summary-synthesis"></p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SEÇÃO 2: CATÁLOGO 250 -->
+        <!-- ======================================================= -->
+        <section id="view-catalogo" hidden class="flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dashed border-ink">
+            <div>
+              <h3 class="font-display text-[28px] font-extrabold uppercase leading-none">CATÁLOGO 250 · MONTAGEM DO PEDIDO</h3>
+              <p id="cat-count-label" class="font-mono text-[11px] text-ink-muted uppercase mt-1">CARREGANDO CATÁLOGO...</p>
+            </div>
+            <button id="cat-clear-btn" type="button" class="px-3 py-1.5 bg-panel border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase hover:bg-coral hover:text-[#111111]">LIMPAR PEDIDO</button>
+          </div>
+
+          <!-- PRESETS DE PEDIDOS REALISTAS -->
+          <div class="bg-panel border-[1.5px] border-ink p-4 flex flex-col gap-2.5">
+            <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">PRESETS DE PEDIDOS REALISTAS</span>
+            <div id="cat-presets-bar" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-4">
+              <!-- FILTRO POR CATEGORIA E BUSCA LOCAL -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">BUSCAR POR NOME OU SKU</span>
+                  <input id="cat-search-local" type="search" placeholder="Ex.: garrafa, tinta, resma, SKU-168" class="w-full px-3 py-2 bg-panel-alt border-[1.5px] border-ink font-mono text-[12px] text-ink placeholder:text-ink-muted focus:ring-0">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">CATEGORIA</span>
+                  <select id="cat-category-filter" class="w-full px-3 py-2 bg-panel-alt border-[1.5px] border-ink font-mono text-[12px] text-ink focus:ring-0">
+                    <option value="">TODAS AS CATEGORIAS (250)</option>
+                  </select>
+                </label>
+              </div>
+
+              <!-- SELETOR DE PRODUTO EM LARGURA TOTAL ACIMA DE QTD E ADICIONAR -->
+              <div class="flex flex-col gap-3">
+                <label class="flex flex-col gap-1">
+                  <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">PRODUTO PARA ADICIONAR</span>
+                  <select id="cat-select" class="w-full px-3 py-2 bg-panel-alt border-[1.5px] border-ink font-mono text-[12px] text-ink focus:ring-0"></select>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                  <label class="sm:col-span-4 flex flex-col gap-1">
+                    <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">QUANTIDADE (1 A 100)</span>
+                    <input id="cat-qty" type="number" min="1" max="100" value="1" class="w-full px-3 py-2 bg-panel-alt border-[1.5px] border-ink font-mono text-[12px] text-ink tabular-nums focus:ring-0">
+                  </label>
+                  <button id="cat-add-btn" type="button" class="sm:col-span-8 h-[38px] bg-highlight on-highlight border-[1.5px] border-ink font-mono text-[12px] font-bold uppercase hover:bg-ink hover:text-panel transition-colors">ADICIONAR AO PEDIDO</button>
+                </div>
+              </div>
+
+              <div class="border-t border-dashed border-ink pt-4">
+                <span class="block font-mono text-[11px] font-bold uppercase text-ink-muted mb-2">LISTA EDITÁVEL DO PEDIDO</span>
+                <div id="cat-order-list" class="flex flex-col gap-2"></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-4">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">FATOR DE FOLGA E PREENCHIMENTO</span>
+              <div class="flex items-center justify-between">
+                <span class="font-display text-[20px] font-bold uppercase">FOLGA VOLUMÉTRICA</span>
+                <span id="cat-slack-val" class="px-2 py-1 bg-highlight on-highlight border border-ink font-mono text-[14px] font-bold tabular-nums">1.20x</span>
+              </div>
+              <input id="cat-slack-slider" type="range" min="1.00" max="2.00" step="0.05" value="1.20" class="w-full">
+              <div class="flex justify-between font-mono text-[11px] text-ink-muted">
+                <span>1.00x JUSTO</span>
+                <span>1.50x PADRÃO</span>
+                <span>2.00x PROTEÇÃO</span>
+              </div>
+              <div class="mt-2 p-3 bg-panel-alt border border-ink font-mono text-[12px] flex flex-col gap-1.5">
+                <span class="block text-[10px] font-bold uppercase text-ink-muted">IMPACTO NAS RESTRIÇÕES FÍSICAS</span>
+                <p id="cat-vol-impact" class="tabular-nums"></p>
+                <p id="cat-zmin-impact" class="text-[11px] text-ink-muted tabular-nums"></p>
+                <p id="cat-reinforce-hint" class="text-[11px] font-bold text-teal mt-1"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SEÇÃO 3: SENSIBILIDADE -->
+        <!-- ======================================================= -->
+        <section id="view-sensibilidade" hidden class="flex flex-col gap-5">
+          <div class="pb-4 border-b border-dashed border-ink">
+            <h3 class="font-display text-[28px] font-extrabold uppercase leading-none">ANÁLISE DE SENSIBILIDADE E COMPARATIVO</h3>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-dashed border-ink pb-2">
+                <h4 class="font-display text-[19px] font-bold uppercase">SENSIBILIDADE À ALTURA Z</h4>
+                <span id="sens-z-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 bg-coral text-[#111111] border border-ink">--</span>
+              </div>
+              <svg id="sens-cz-svg" viewBox="0 0 560 220" class="w-full h-auto" role="img" aria-label="Sensibilidade à altura z"></svg>
+            </article>
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-4">
+              <div class="border-b border-dashed border-ink pb-2">
+                <h4 class="font-display text-[19px] font-bold uppercase">DECOMPOSIÇÃO DE CUSTO POR FACE</h4>
+              </div>
+              <div id="sens-faces" class="flex flex-col gap-3"></div>
+            </article>
+          </div>
+          <article class="bg-panel border-[1.5px] border-ink overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-highlight on-highlight border-b-[1.5px] border-ink font-mono text-[11px] font-bold uppercase">
+                <tr>
+                  <th class="px-4 py-3">CENÁRIO</th>
+                  <th class="px-4 py-3">REGIME</th>
+                  <th class="px-4 py-3 text-right">DIMENSÕES (CM)</th>
+                  <th class="px-4 py-3 text-right">ÁREA MAT. (M²)</th>
+                  <th class="px-4 py-3 text-right">CUSTO UNIT.</th>
+                  <th class="px-4 py-3 text-right">VARIAÇÃO</th>
+                </tr>
+              </thead>
+              <tbody id="sens-tbody" class="divide-y divide-ink font-mono text-[12px]"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SEÇÃO 4: PROVA LAGRANGE -->
+        <!-- ======================================================= -->
+        <section id="view-prova" hidden class="flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-dashed border-ink">
+            <h3 class="font-display text-[28px] font-extrabold uppercase leading-none">PROVA MATEMÁTICA (CÁLCULO II)</h3>
+            <span id="proof-verdict-badge" class="px-3 py-1 bg-highlight on-highlight border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase">MÍNIMO LOCAL ESTRITO VALIDADO</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">FUNÇÃO OBJETIVO E RESTRIÇÃO</span>
+              <div id="proof-obj" class="p-3 bg-panel-alt border border-ink overflow-x-auto"></div>
+              <div id="proof-kkt" class="p-3 bg-panel-alt border border-ink overflow-x-auto"></div>
+            </article>
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">GRADIENTES E HESSIANA REDUZIDA</span>
+              <div id="proof-grad" class="p-3 bg-panel-alt border border-ink overflow-x-auto"></div>
+              <div id="proof-hred" class="p-3 bg-panel-alt border border-ink overflow-x-auto"></div>
+            </article>
+          </div>
+          <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">HESSIANAS ORLADAS (3×3 E 4×4)</span>
+              <span id="proof-dets" class="font-mono text-[12px] font-bold text-teal"></span>
+            </div>
+            <div id="proof-hb" class="p-3 bg-panel-alt border border-ink overflow-x-auto"></div>
+            <p id="proof-justificativa" class="font-mono text-[11px] text-ink-muted"></p>
+          </article>
+          <article class="bg-panel border-[1.5px] border-ink overflow-x-auto">
+            <div class="px-4 py-2.5 bg-panel-alt border-b border-ink flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <span class="font-bold uppercase">VALIDAÇÃO CRUZADA EM PYTHON: ANALÍTICO (LAGRANGE/KKT) VS. SCIPY SLSQP</span>
+              <span id="proof-slsqp-status" class="font-bold uppercase text-teal">--</span>
+            </div>
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-highlight on-highlight border-b-[1.5px] border-ink font-mono text-[11px] font-bold uppercase">
+                <tr>
+                  <th class="px-4 py-3">VARIÁVEL / MÉTRICA</th>
+                  <th class="px-4 py-3 text-right">ANALÍTICO (KKT)</th>
+                  <th class="px-4 py-3 text-right">NUMÉRICO (SLSQP)</th>
+                  <th class="px-4 py-3 text-right">ERRO ABSOLUTO</th>
+                </tr>
+              </thead>
+              <tbody id="proof-tbody" class="divide-y divide-ink font-mono text-[12px]"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- SEÇÃO 5: LOGÍSTICA -->
+        <!-- ======================================================= -->
+        <section id="view-logistica" hidden class="flex flex-col gap-5">
+          <div class="pb-4 border-b border-dashed border-ink">
+            <h3 class="font-display text-[28px] font-extrabold uppercase leading-none">LOGÍSTICA · RESTRIÇÕES E PAPELÃO</h3>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">RESTRIÇÃO DE ALTURA (Z)</span>
+              <label class="flex items-center gap-3 p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <input type="radio" name="log-height" value="auto" checked class="text-ink focus:ring-0">
+                <span class="text-[12px] font-bold uppercase">Automática (Ótimo 3D livre)</span>
+              </label>
+              <label class="flex items-center justify-between gap-3 p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="radio" name="log-height" value="shelf" class="text-ink focus:ring-0">
+                  <span class="text-[12px] font-bold uppercase">Respeitar altura mínima e prateleira</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="text-[10px] font-bold uppercase text-ink-muted">MAX</span>
+                  <input id="log-shelf-max" type="number" min="10" max="100" step="0.5" value="22" class="w-16 px-2 py-1 bg-panel border border-ink font-mono text-[12px] text-ink text-right tabular-nums focus:ring-0">
+                  <span class="text-[11px] font-bold">CM</span>
+                </span>
+              </label>
+              <label class="flex items-center gap-3 px-3 py-2 border border-dashed border-ink bg-panel cursor-pointer">
+                <input id="log-apply-zmin" type="checkbox" checked class="text-ink focus:ring-0">
+                <span class="text-[11px] font-bold uppercase">Aplicar altura mínima do maior item (z_min) no modo prateleira</span>
+              </label>
+              <label class="flex items-center justify-between gap-3 p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="radio" name="log-height" value="fixed" class="text-ink focus:ring-0">
+                  <span class="text-[12px] font-bold uppercase">Altura fixa</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <input id="log-fixed-z" type="number" min="5" max="100" step="0.5" value="18" class="w-16 px-2 py-1 bg-panel border border-ink font-mono text-[12px] text-ink text-right tabular-nums focus:ring-0">
+                  <span class="text-[11px] font-bold">CM</span>
+                </span>
+              </label>
+            </article>
+
+            <article class="bg-panel border-[1.5px] border-ink p-5 flex flex-col gap-3">
+              <span class="font-mono text-[11px] font-bold uppercase text-ink-muted">REFORÇO DE PAPELÃO ONDULADO (MERCADO BR)</span>
+              <label class="flex items-center justify-between p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="radio" name="log-card" value="6.50" data-name="Onda Simples" checked class="text-ink focus:ring-0">
+                  <span class="text-[12px] font-bold uppercase">Onda Simples (Padrão)</span>
+                </span>
+                <span class="font-bold text-[12px] tabular-nums">R$ 6,50/m²</span>
+              </label>
+              <label class="flex items-center justify-between p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="radio" name="log-card" value="11.80" data-name="Onda Dupla" class="text-ink focus:ring-0">
+                  <span class="text-[12px] font-bold uppercase">Onda Dupla (Reforçado + Aba 15%)</span>
+                </span>
+                <span class="font-bold text-[12px] tabular-nums">R$ 11,80/m²</span>
+              </label>
+              <label class="flex items-center justify-between p-3 border-[1.5px] border-ink bg-panel-alt cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="radio" name="log-card" value="18.50" data-name="Tripla Onda" class="text-ink focus:ring-0">
+                  <span class="text-[12px] font-bold uppercase">Tripla Onda (Pesado Industrial)</span>
+                </span>
+                <span class="font-bold text-[12px] tabular-nums">R$ 18,50/m²</span>
+              </label>
+              <div id="log-reinforce-note" class="p-3 bg-panel border border-dashed border-ink font-mono text-[11px] text-ink-muted"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let CATALOG = [];
+      let CATALOG_BY_ID = {};
+      let PRESETS = {};
+      let lastApiData = null;
+      let requestSeq = 0;
+
+      const state = {
+        activeView: 'otimizacao',
+        darkMode: false,
+        batch: 1000,
+        slack: 1.20,
+        heightMode: 'auto',
+        fixedHeight: 18,
+        shelfMax: 22,
+        applyZmin: true,
+        cardboardPrice: 11.80,
+        cardboardName: 'Onda Dupla',
+        order: []
+      };
+
+      const VIEW_TITLES = {
+        otimizacao: 'OTIMIZAÇÃO',
+        catalogo: 'CATÁLOGO 250',
+        sensibilidade: 'SENSIBILIDADE',
+        prova: 'PROVA LAGRANGE',
+        logistica: 'LOGÍSTICA'
+      };
+
+      function fmtNum(n, dec = 2) {
+        return Number(n).toLocaleString('pt-BR', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+      function fmtBRL(n, dec = 2) {
+        return 'R$ ' + fmtNum(n, dec);
+      }
+      function fmtSci(n) {
+        return Number(n).toExponential(2);
+      }
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      // -------------------------------------------------------------------
+      // Tema Claro / Escuro
+      // -------------------------------------------------------------------
+      const themeBtn = document.getElementById('theme-toggle');
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        themeBtn.textContent = state.darkMode ? 'MODO CLARO' : 'MODO ESCURO';
+        if (lastApiData) renderFromApi(lastApiData);
+      }
+      themeBtn.addEventListener('click', function () {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+      });
+
+      // -------------------------------------------------------------------
+      // Navegação Sidebar
+      // -------------------------------------------------------------------
+      const navBtns = document.querySelectorAll('.nav-btn');
+      function switchView(target) {
+        state.activeView = target;
+        document.getElementById('topbar-title').textContent = VIEW_TITLES[target] || 'OTIMIZAÇÃO';
+        navBtns.forEach(function (b) {
+          const active = b.getAttribute('data-nav') === target;
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('text-panel', active);
+          b.classList.toggle('bg-panel', !active);
+          b.classList.toggle('text-ink', !active);
+          const sub = b.querySelector('span:last-child');
+          if (sub) {
+            sub.classList.toggle('text-ink-muted', !active);
+            sub.classList.toggle('opacity-80', active);
+          }
+        });
+        Object.keys(VIEW_TITLES).forEach(function (k) {
+          const el = document.getElementById('view-' + k);
+          if (k === target) el.removeAttribute('hidden');
+          else el.setAttribute('hidden', '');
+        });
+      }
+      navBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          switchView(b.getAttribute('data-nav'));
+        });
+      });
+      document.getElementById('btn-go-catalog').addEventListener('click', function () {
+        switchView('catalogo');
+      });
+
+      // -------------------------------------------------------------------
+      // Sincronização de controles (Rápidos <-> Logística)
+      // -------------------------------------------------------------------
+      function syncHeightLabels() {
+        document.getElementById('quick-height-shelf-opt').textContent =
+          'ALTURA: PRATELEIRA (' + fmtNum(state.shelfMax, 0) + ' CM)';
+        document.getElementById('quick-height-fixed-opt').textContent =
+          'ALTURA: FIXA (' + fmtNum(state.fixedHeight, 0) + ' CM)';
+      }
+
+      function syncCardboardControls(priceVal) {
+        const key = Number(priceVal).toFixed(2);
+        state.cardboardPrice = parseFloat(key);
+        const names = { '6.50': 'Onda Simples', '11.80': 'Onda Dupla', '18.50': 'Tripla Onda' };
+        state.cardboardName = names[key] || 'Onda Simples';
+        document.getElementById('quick-cardboard').value = key;
+        document.querySelectorAll('input[name="log-card"]').forEach(function (r) {
+          r.checked = parseFloat(r.value).toFixed(2) === key;
+        });
+      }
+
+      document.getElementById('batch-selector').addEventListener('change', function (e) {
+        state.batch = parseInt(e.target.value, 10) || 1000;
+        requestOptimization();
+      });
+
+      document.getElementById('quick-height').addEventListener('change', function (e) {
+        state.heightMode = e.target.value;
+        document.querySelectorAll('input[name="log-height"]').forEach(function (r) {
+          r.checked = r.value === state.heightMode;
+        });
+        requestOptimization();
+      });
+
+      document.getElementById('quick-cardboard').addEventListener('change', function (e) {
+        syncCardboardControls(e.target.value);
+        requestOptimization();
+      });
+
+      document.querySelectorAll('input[name="log-height"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          state.heightMode = r.value;
+          document.getElementById('quick-height').value = r.value;
+          requestOptimization();
+        });
+      });
+
+      document.getElementById('log-shelf-max').addEventListener('input', function (e) {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v) && v >= 5) {
+          state.shelfMax = v;
+          syncHeightLabels();
+          if (state.heightMode === 'shelf') requestOptimization();
+        }
+      });
+
+      document.getElementById('log-apply-zmin').addEventListener('change', function (e) {
+        state.applyZmin = e.target.checked;
+        if (state.heightMode === 'shelf') requestOptimization();
+      });
+
+      document.getElementById('log-fixed-z').addEventListener('input', function (e) {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v) && v >= 5) {
+          state.fixedHeight = v;
+          syncHeightLabels();
+          if (state.heightMode === 'fixed') requestOptimization();
+        }
+      });
+
+      document.querySelectorAll('input[name="log-card"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          syncCardboardControls(r.value);
+          requestOptimization();
+        });
+      });
+
+      // -------------------------------------------------------------------
+      // Catálogo 250 SKUs (Busca, Categoria, Presets, Carrinho)
+      // -------------------------------------------------------------------
+      const quickSearch = document.getElementById('quick-search');
+      const localSearch = document.getElementById('cat-search-local');
+      const catFilter = document.getElementById('cat-category-filter');
+      const catSelect = document.getElementById('cat-select');
+
+      function populateCatalog() {
+        const q = (localSearch.value || quickSearch.value || '').trim().toLowerCase();
+        const cat = catFilter.value;
+        const filtered = CATALOG.filter(function (item) {
+          const okCat = !cat || item.categoria === cat;
+          const okQ = !q ||
+            item.nome.toLowerCase().includes(q) ||
+            item.id.toLowerCase().includes(q) ||
+            item.categoria.toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+
+        catSelect.innerHTML = '';
+        filtered.forEach(function (item) {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent =
+            item.nome + ' — ' +
+            fmtNum(item.comprimento_cm, 1) + '×' + fmtNum(item.largura_cm, 1) + '×' + fmtNum(item.altura_cm, 1) +
+            ' cm (' + fmtNum(item.volume_l, 2) + ' L) [' + item.id + ']';
+          catSelect.appendChild(opt);
+        });
+
+        document.getElementById('cat-count-label').textContent =
+          filtered.length + ' DE ' + CATALOG.length + ' PRODUTOS EXIBIDOS';
+      }
+
+      quickSearch.addEventListener('input', function () {
+        localSearch.value = quickSearch.value;
+        populateCatalog();
+      });
+      quickSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && state.activeView !== 'catalogo') {
+          switchView('catalogo');
+        }
+      });
+      localSearch.addEventListener('input', function () {
+        quickSearch.value = localSearch.value;
+        populateCatalog();
+      });
+      catFilter.addEventListener('change', populateCatalog);
+
+      document.getElementById('cat-add-btn').addEventListener('click', function () {
+        const id = catSelect.value;
+        const qty = Math.max(1, Math.min(100, parseInt(document.getElementById('cat-qty').value, 10) || 1));
+        if (!id) return;
+        const found = state.order.find(function (o) { return o.id === id; });
+        if (found) found.qty = Math.min(100, found.qty + qty);
+        else state.order.push({ id: id, qty: qty });
+        renderOrderLists();
+        requestOptimization();
+      });
+
+      document.getElementById('cat-clear-btn').addEventListener('click', function () {
+        state.order = [];
+        renderOrderLists();
+        requestOptimization();
+      });
+
+      document.getElementById('cat-slack-slider').addEventListener('input', function (e) {
+        state.slack = parseFloat(e.target.value);
+        document.getElementById('cat-slack-val').textContent = state.slack.toFixed(2) + 'x';
+        document.getElementById('sidebar-slack').textContent = state.slack.toFixed(2) + 'x';
+        requestOptimization();
+      });
+
+      function renderOrderLists() {
+        let totalUnits = 0;
+        state.order.forEach(function (o) { totalUnits += o.qty; });
+        document.getElementById('sidebar-item-count').textContent = totalUnits + ' UN';
+        document.getElementById('sidebar-slack').textContent = state.slack.toFixed(2) + 'x';
+
+        const sumList = document.getElementById('summary-order-list');
+        sumList.innerHTML = state.order.length ? state.order.map(function (e) {
+          const p = CATALOG_BY_ID[e.id];
+          if (!p) return '';
+          return '<div class="flex items-center justify-between px-2.5 py-1.5 bg-panel-alt border border-ink text-[12px]">' +
+            '<span class="font-bold truncate pr-2">' + e.qty + 'x ' + p.nome + '</span>' +
+            '<span class="tabular-nums text-ink-muted shrink-0">' +
+            fmtNum(p.comprimento_cm, 1) + '×' + fmtNum(p.largura_cm, 1) + '×' + fmtNum(p.altura_cm, 1) + ' cm</span>' +
+            '</div>';
+        }).join('') : '<p class="text-[12px] text-ink-muted">Pedido vazio. Adicione itens na aba Catálogo 250.</p>';
+
+        const catList = document.getElementById('cat-order-list');
+        catList.innerHTML = state.order.length ? state.order.map(function (e, idx) {
+          const p = CATALOG_BY_ID[e.id];
+          if (!p) return '';
+          const tags = [];
+          if (p.fragil_ou_pesado) tags.push('FRÁGIL/PESADO');
+          if (p.exige_em_pe) tags.push('EM PÉ');
+          const tagTxt = tags.length ? ' · ' + tags.join(' · ') : '';
+          return '<div class="flex flex-wrap items-center justify-between p-2.5 bg-panel-alt border border-ink gap-2">' +
+            '<div class="min-w-0">' +
+              '<span class="block text-[12px] font-bold">' + p.nome + '</span>' +
+              '<span class="text-[10px] text-ink-muted">' + p.id + ' · ' +
+                fmtNum(p.comprimento_cm, 1) + '×' + fmtNum(p.largura_cm, 1) + '×' + fmtNum(p.altura_cm, 1) +
+                ' cm (' + fmtNum(p.volume_l * e.qty, 2) + ' L)' + tagTxt +
+              '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              '<button type="button" data-act="minus" data-idx="' + idx + '" class="w-7 h-7 border border-ink bg-panel font-bold">-</button>' +
+              '<input type="number" min="1" max="100" value="' + e.qty + '" data-act="input" data-idx="' + idx + '" class="w-12 h-7 px-1 text-center border border-ink bg-panel font-bold text-[12px] tabular-nums focus:ring-0">' +
+              '<button type="button" data-act="plus" data-idx="' + idx + '" class="w-7 h-7 border border-ink bg-panel font-bold">+</button>' +
+              '<button type="button" data-act="rem" data-idx="' + idx + '" class="ml-1 px-2 h-7 border border-ink bg-coral text-[#111111] font-bold text-[10px]">REMOVER</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<p class="text-[12px] text-ink-muted">Nenhum item no pedido.</p>';
+
+        catList.querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-idx'), 10);
+            const act = btn.getAttribute('data-act');
+            if (act === 'minus') {
+              if (state.order[idx].qty > 1) state.order[idx].qty--;
+              else state.order.splice(idx, 1);
+            } else if (act === 'plus') {
+              state.order[idx].qty = Math.min(100, state.order[idx].qty + 1);
+            } else if (act === 'rem') {
+              state.order.splice(idx, 1);
+            }
+            renderOrderLists();
+            requestOptimization();
+          });
+        });
+
+        catList.querySelectorAll('input[data-act="input"]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const idx = parseInt(inp.getAttribute('data-idx'), 10);
+            const val = parseInt(inp.value, 10);
+            if (!val || val <= 0) state.order.splice(idx, 1);
+            else state.order[idx].qty = Math.min(100, val);
+            renderOrderLists();
+            requestOptimization();
+          });
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // Gráficos SVG (adaptados ao Modo Claro e Modo Escuro)
+      // -------------------------------------------------------------------
+      function renderIso(otimo) {
+        const svg = document.getElementById('iso-svg');
+        const ink = cssVar('--color-ink');
+        const fillFront = cssVar('--color-iso-front');
+        const fillSide = cssVar('--color-iso-side');
+        const fillTop = cssVar('--color-iso-top');
+        const highlight = cssVar('--color-highlight');
+
+        const maxDim = Math.max(otimo.x_cm, otimo.y_cm, otimo.z_cm);
+        const scale = 108 / maxDim;
+        const L = otimo.x_cm * scale, W = otimo.y_cm * scale, H = otimo.z_cm * scale;
+        const cos30 = Math.cos(Math.PI / 6), sin30 = Math.sin(Math.PI / 6);
+        function proj(x, y, z) { return [295 + (x - y) * cos30, 178 + (x + y) * sin30 - z]; }
+
+        const p000 = proj(0,0,0), pL00 = proj(L,0,0), p0W0 = proj(0,W,0), pLW0 = proj(L,W,0);
+        const p00H = proj(0,0,H), pL0H = proj(L,0,H), p0WH = proj(0,W,H), pLWH = proj(L,W,H);
+        const tw = Math.min(W * 0.16, 13);
+        const t1 = proj(0, W/2-tw, H), t2 = proj(L, W/2-tw, H), t3 = proj(L, W/2+tw, H), t4 = proj(0, W/2+tw, H);
+        function pts(a) { return a.map(function (p) { return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' '); }
+
+        const cx1 = proj(0, W + 18/scale, 0), cx2 = proj(L, W + 18/scale, 0);
+        const cy1 = proj(L + 18/scale, 0, 0), cy2 = proj(L + 18/scale, W, 0);
+        const cz1 = proj(0, W + 18/scale, 0), cz2 = proj(0, W + 18/scale, H);
+
+        svg.innerHTML =
+          '<polygon points="' + pts([p0W0, pLW0, pLWH, p0WH]) + '" fill="' + fillFront + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<polygon points="' + pts([pLW0, pL00, pL0H, pLWH]) + '" fill="' + fillSide + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<polygon points="' + pts([p00H, pL0H, pLWH, p0WH]) + '" fill="' + fillTop + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<polygon points="' + pts([t1, t2, t3, t4]) + '" fill="' + highlight + '" stroke="#111111" stroke-width="1.2"/>' +
+          '<line x1="' + cx1[0] + '" y1="' + cx1[1] + '" x2="' + cx2[0] + '" y2="' + cx2[1] + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<text x="' + ((cx1[0]+cx2[0])/2) + '" y="' + ((cx1[1]+cx2[1])/2 + 16) + '" text-anchor="middle" fill="' + ink + '" font-family="IBM Plex Mono" font-size="11" font-weight="700">x=' + fmtNum(otimo.x_cm, 1) + 'cm</text>' +
+          '<line x1="' + cy1[0] + '" y1="' + cy1[1] + '" x2="' + cy2[0] + '" y2="' + cy2[1] + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<text x="' + ((cy1[0]+cy2[0])/2 + 8) + '" y="' + ((cy1[1]+cy2[1])/2 + 16) + '" text-anchor="start" fill="' + ink + '" font-family="IBM Plex Mono" font-size="11" font-weight="700">y=' + fmtNum(otimo.y_cm, 1) + 'cm</text>' +
+          '<line x1="' + cz1[0] + '" y1="' + cz1[1] + '" x2="' + cz2[0] + '" y2="' + cz2[1] + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<text x="' + (cz1[0] - 10) + '" y="' + ((cz1[1]+cz2[1])/2) + '" text-anchor="end" fill="' + ink + '" font-family="IBM Plex Mono" font-size="11" font-weight="700">z=' + fmtNum(otimo.z_cm, 1) + 'cm</text>';
+      }
+
+      function renderSeriesLineChart(svgId, series, xKey, xOpt, yOpt, color, label, heightPx) {
+        const svg = document.getElementById(svgId);
+        const ink = cssVar('--color-ink');
+        const padL = 62, padR = 18, padT = 18, padB = 28;
+        const W = 560, H = heightPx || 190;
+        if (!series || !series.length) { svg.innerHTML = ''; return; }
+
+        let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+        series.forEach(function (pt) {
+          const x = pt[xKey], y = pt.custo;
+          if (x < xMin) xMin = x;
+          if (x > xMax) xMax = x;
+          if (y < yMin) yMin = y;
+          if (y > yMax) yMax = y;
+        });
+        if (yOpt < yMin) yMin = yOpt;
+        if (yOpt > yMax) yMax = yOpt;
+        const y0 = yMin * 0.94, y1 = yMax * 1.04;
+        const xSpan = Math.max(1e-6, xMax - xMin);
+        const ySpan = Math.max(1e-6, y1 - y0);
+
+        function mx(v) { return padL + ((v - xMin) / xSpan) * (W - padL - padR); }
+        function my(v) { return padT + (H - padT - padB) - ((v - y0) / ySpan) * (H - padT - padB); }
+
+        const poly = series.map(function (pt) {
+          return mx(pt[xKey]).toFixed(1) + ',' + my(pt.custo).toFixed(1);
+        }).join(' ');
+        const ox = mx(xOpt), oy = my(yOpt);
+        const labelAnchor = ox > W - 130 ? 'end' : 'start';
+        const labelDx = ox > W - 130 ? -10 : 10;
+
+        svg.innerHTML =
+          '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<line x1="' + ox.toFixed(1) + '" y1="' + padT + '" x2="' + ox.toFixed(1) + '" y2="' + (H - padB) + '" stroke="' + color + '" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+          '<polyline points="' + poly + '" fill="none" stroke="' + ink + '" stroke-width="2"/>' +
+          '<rect x="' + (ox - 4).toFixed(1) + '" y="' + (oy - 4).toFixed(1) + '" width="8" height="8" fill="' + color + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+          '<text x="' + (ox + labelDx).toFixed(1) + '" y="' + Math.max(padT + 12, oy - 10).toFixed(1) + '" text-anchor="' + labelAnchor + '" fill="' + ink + '" font-family="IBM Plex Mono" font-size="11" font-weight="700">' + label + '</text>' +
+          '<text x="' + (padL - 6) + '" y="' + (padT + 8) + '" text-anchor="end" fill="' + ink + '" font-family="IBM Plex Mono" font-size="10">' + fmtBRL(y1) + '</text>' +
+          '<text x="' + (padL - 6) + '" y="' + (H - padB) + '" text-anchor="end" fill="' + ink + '" font-family="IBM Plex Mono" font-size="10">' + fmtBRL(y0) + '</text>' +
+          '<text x="' + padL + '" y="' + (H - 8) + '" text-anchor="start" fill="' + ink + '" font-family="IBM Plex Mono" font-size="10">' + fmtNum(xMin, 0) + ' cm</text>' +
+          '<text x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end" fill="' + ink + '" font-family="IBM Plex Mono" font-size="10">' + fmtNum(xMax, 0) + ' cm</text>';
+      }
+
+      function renderBarChart(cenarios) {
+        const svg = document.getElementById('bar-scenarios-svg');
+        const ink = cssVar('--color-ink');
+        const fills = [cssVar('--color-teal'), cssVar('--color-teal'), cssVar('--color-highlight'), cssVar('--color-coral')];
+        const shortNames = ['ÓTIMA', '3D LIVRE', 'CUBO', 'COMUM'];
+        const maxV = Math.max.apply(null, cenarios.map(function (c) { return c.custo_unit; })) * 1.18;
+        const baseY = 165, topY = 22, maxH = baseY - topY;
+        let html = '<line x1="20" y1="' + baseY + '" x2="400" y2="' + baseY + '" stroke="' + ink + '" stroke-width="1.5"/>';
+        cenarios.forEach(function (c, i) {
+          const bh = maxV > 0 ? (c.custo_unit / maxV) * maxH : 0;
+          const x = 42 + i * 92;
+          const y = baseY - bh;
+          html +=
+            '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="52" height="' + bh.toFixed(1) + '" fill="' + fills[i] + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+            '<text x="' + (x + 26) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" fill="' + ink + '" font-family="IBM Plex Mono" font-size="11" font-weight="700">' + fmtBRL(c.custo_unit) + '</text>' +
+            '<text x="' + (x + 26) + '" y="' + (baseY + 16) + '" text-anchor="middle" fill="' + ink + '" font-family="IBM Plex Mono" font-size="10" font-weight="700">' + shortNames[i] + '</text>';
+        });
+        svg.innerHTML = html;
+      }
+
+      function renderTex(id, tex) {
+        const el = document.getElementById(id);
+        if (window.katex && typeof window.katex.render === 'function') {
+          window.katex.render(tex, el, { displayMode: true, throwOnError: false });
+        } else {
+          el.textContent = tex;
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // Banner de aviso / erro
+      // -------------------------------------------------------------------
+      const alertBox = document.getElementById('api-alert');
+      const alertMsg = document.getElementById('api-alert-msg');
+      const alertFixBtn = document.getElementById('api-alert-fix');
+
+      function showAlert(msg, showShelfFix) {
+        alertMsg.textContent = msg;
+        alertBox.removeAttribute('hidden');
+        if (showShelfFix) alertFixBtn.removeAttribute('hidden');
+        else alertFixBtn.setAttribute('hidden', '');
+      }
+      function hideAlert() {
+        alertBox.setAttribute('hidden', '');
+      }
+
+      alertFixBtn.addEventListener('click', function () {
+        let maxH = 22;
+        state.order.forEach(function (o) {
+          const p = CATALOG_BY_ID[o.id];
+          if (p && p.altura_cm > maxH) maxH = Math.ceil(p.altura_cm);
+        });
+        state.shelfMax = maxH;
+        document.getElementById('log-shelf-max').value = maxH;
+        syncHeightLabels();
+        requestOptimization();
+      });
+
+      // -------------------------------------------------------------------
+      // Renderização com os dados reais da API Python
+      // -------------------------------------------------------------------
+      function renderFromApi(data) {
+        lastApiData = data;
+        const ped = data.pedido;
+        const opt = data.otimo;
+        const prova = data.prova;
+
+        // KPIs
+        document.getElementById('kpi1-cost').textContent = fmtBRL(opt.custo_unit);
+        document.getElementById('kpi1-diff').textContent = '-' + fmtNum(opt.economia_pct, 1) + '% VS. CAIXA COMUM';
+        document.getElementById('kpi2-dims').textContent =
+          fmtNum(opt.x_cm, 1) + ' · ' + fmtNum(opt.y_cm, 1) + ' · ' + fmtNum(opt.z_cm, 1) + ' cm';
+        document.getElementById('kpi2-regime').textContent = opt.regime_curto;
+        document.getElementById('kpi3-vol').textContent = fmtNum(ped.volume_exigido_l, 2) + ' L';
+        document.getElementById('kpi3-bounds').textContent =
+          'Z MIN: ' + fmtNum(ped.z_min_cm, 1) + ' CM · Z MAX: ' +
+          (ped.z_max_cm !== null ? fmtNum(ped.z_max_cm, 1) + ' CM' : 'LIVRE');
+        document.getElementById('kpi4-label').textContent =
+          'ECONOMIA EM LOTE (' + opt.batch.toLocaleString('pt-BR') + ')';
+        document.getElementById('kpi4-sav').textContent = fmtBRL(opt.economia_lote, 0);
+        document.getElementById('kpi4-sub').textContent = 'LOTE ÓTIMO: ' + fmtBRL(opt.custo_lote, 0);
+        document.getElementById('box-area-badge').textContent = fmtNum(opt.area_material_m2, 3) + ' M²';
+
+        // Síntese técnica direta
+        document.getElementById('summary-synthesis').textContent =
+          opt.regime_explicacao + ' Material: ' + data.papelao.nome +
+          '. Economia de ' + fmtBRL(opt.economia_unit) + '/un. (' + fmtNum(opt.economia_pct, 1) + '%) frente à caixa comum.';
+
+        // Impacto no Catálogo & Nota de reforço na Logística
+        document.getElementById('cat-vol-impact').textContent =
+          'Volume base: ' + fmtNum(ped.volume_base_l, 2) + ' L → Consolidado: ' +
+          fmtNum(ped.volume_exigido_l, 2) + ' L (' + ped.fator_folga.toFixed(2) + 'x)';
+        document.getElementById('cat-zmin-impact').textContent =
+          'Altura mínima do pedido (z_min): ' + fmtNum(ped.z_min_cm, 1) + ' cm' +
+          (ped.item_mais_alto ? ' (' + ped.item_mais_alto + ')' : '');
+
+        const reinforceMsg = ped.exige_reforco_estrutural
+          ? 'CARGA COM ITENS FRÁGEIS/PESADOS: recomenda-se Papelão Onda Dupla (R$ 11,80/m² + aba 15%).'
+          : 'CARGA LEVE: Papelão Onda Simples (R$ 6,50/m²) atende o pedido com menor custo.';
+        document.getElementById('cat-reinforce-hint').textContent = reinforceMsg;
+        document.getElementById('log-reinforce-note').textContent = reinforceMsg;
+
+        // Gráficos (todos com pontos reais da API Python)
+        renderIso(opt);
+        renderSeriesLineChart('mini-cx-svg', data.curvas.cx, 'x_cm', opt.x_cm, opt.custo_unit, cssVar('--color-teal'), 'x*=' + fmtNum(opt.x_cm, 1) + ' cm', 190);
+        renderBarChart(data.cenarios);
+
+        // Sensibilidade
+        document.getElementById('sens-z-badge').textContent = 'z* = ' + fmtNum(opt.z_cm, 1) + ' cm';
+        renderSeriesLineChart('sens-cz-svg', data.curvas.cz, 'z_cm', opt.z_cm, opt.custo_unit, cssVar('--color-coral'), 'z*=' + fmtNum(opt.z_cm, 1) + ' cm', 220);
+
+        const faceCols = ['bg-teal', 'bg-highlight', 'bg-coral'];
+        document.getElementById('sens-faces').innerHTML = data.decomposicao_faces.map(function (f, i) {
+          return '<div class="p-3 bg-panel-alt border border-ink">' +
+            '<div class="flex justify-between text-[11px] font-bold mb-1"><span>' + f.nome + '</span><span>' +
+              fmtNum(f.pct, 1) + '% (' + fmtBRL(f.custo) + ')</span></div>' +
+            '<div class="w-full h-3 border border-ink bg-panel"><div class="h-full ' + faceCols[i % 3] + '" style="width:' + f.pct.toFixed(1) + '%"></div></div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('sens-tbody').innerHTML = data.cenarios.map(function (s, i) {
+          const dims = fmtNum(s.x_cm, 1) + ' · ' + fmtNum(s.y_cm, 1) + ' · ' + fmtNum(s.z_cm, 1);
+          const diffTxt = Math.abs(s.variacao_pct) < 0.05 ? '0,0%' : (s.variacao_pct > 0 ? '+' : '') + fmtNum(s.variacao_pct, 1) + '%';
+          return '<tr class="' + (i === 0 ? 'bg-panel-alt font-bold' : '') + '">' +
+            '<td class="px-4 py-2.5">' + s.nome + '</td>' +
+            '<td class="px-4 py-2.5 text-ink-muted">' + s.regime + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + dims + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + fmtNum(s.area_material_m2, 3) + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + fmtBRL(s.custo_unit) + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + diffTxt + '</td>' +
+          '</tr>';
+        }).join('');
+
+        // Prova Matemática (Cálculo II — dados 100% reais do Python/SciPy)
+        document.getElementById('proof-verdict-badge').textContent =
+          prova.eh_minimo_local_estrito ? 'MÍNIMO LOCAL ESTRITO VALIDADO' : 'VERIFICAR CONDIÇÕES DE 2ª ORDEM';
+        renderTex('proof-obj', prova.latex_objetivo);
+        renderTex('proof-kkt', prova.latex_kkt);
+        renderTex('proof-grad', prova.latex_gradientes);
+        renderTex('proof-hred', prova.latex_hessiana_reduzida);
+        document.getElementById('proof-dets').textContent =
+          'det(H2D)=' + fmtSci(prova.det_orlada_2d) +
+          ' · |H3|=' + fmtSci(prova.menor_orlada_3) +
+          ' · |H4|=' + fmtSci(prova.menor_orlada_4);
+        renderTex('proof-hb', prova.latex_hessianas_orladas);
+        document.getElementById('proof-justificativa').textContent = prova.justificativa;
+
+        document.getElementById('proof-slsqp-status').textContent =
+          (prova.slsqp.sucesso ? 'CONVERGIU: ' : 'ATENÇÃO: ') + prova.slsqp.mensagem;
+
+        document.getElementById('proof-tbody').innerHTML = prova.slsqp.comparacao.map(function (row) {
+          const isSci = row.metrica.indexOf('Resíduo') >= 0;
+          const anaTxt = isSci ? fmtSci(row.analitico) : fmtNum(row.analitico, 4);
+          const numTxt = isSci ? fmtSci(row.numerico) : fmtNum(row.numerico, 4);
+          return '<tr>' +
+            '<td class="px-4 py-2.5 font-bold">' + row.metrica + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + anaTxt + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums">' + numTxt + '</td>' +
+            '<td class="px-4 py-2.5 text-right tabular-nums text-teal font-bold">' + fmtSci(row.erro) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // -------------------------------------------------------------------
+      // Chamada real à API POST /api/otimizar
+      // -------------------------------------------------------------------
+      async function requestOptimization() {
+        const seq = ++requestSeq;
+        const statusEl = document.getElementById('sidebar-api-status');
+        if (!state.order.length) {
+          showAlert('Pedido vazio. Adicione ao menos um item na aba CATÁLOGO 250 ou escolha um preset.', false);
+          statusEl.textContent = 'AGUARDANDO';
+          return;
+        }
+        statusEl.textContent = 'CALCULANDO';
+        try {
+          const resp = await fetch('/api/otimizar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              items: state.order,
+              slack: state.slack,
+              height_mode: state.heightMode,
+              shelf_max_cm: state.shelfMax,
+              fixed_height_cm: state.fixedHeight,
+              cardboard_price: state.cardboardPrice,
+              apply_zmin: state.applyZmin,
+              batch: state.batch
+            })
+          });
+          if (seq !== requestSeq) return;
+          const body = await resp.json();
+          if (!resp.ok) {
+            const detail = body.detail || 'Erro ao otimizar embalagem.';
+            showAlert(detail, resp.status === 422 && state.heightMode === 'shelf');
+            statusEl.textContent = 'INVIÁVEL';
+            return;
+          }
+          hideAlert();
+          statusEl.textContent = 'ONLINE';
+          renderFromApi(body);
+        } catch (err) {
+          if (seq !== requestSeq) return;
+          showAlert('Falha ao conectar com a API Python (/api/otimizar): ' + err.message, false);
+          statusEl.textContent = 'OFFLINE';
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // Inicialização: carrega 250 SKUs + Presets de GET /api/catalogo
+      // -------------------------------------------------------------------
+      async function initApp() {
+        syncHeightLabels();
+        const statusEl = document.getElementById('sidebar-api-status');
+        try {
+          const resp = await fetch('/api/catalogo');
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+
+          CATALOG = data.produtos || [];
+          CATALOG_BY_ID = {};
+          CATALOG.forEach(function (p) { CATALOG_BY_ID[p.id] = p; });
+          PRESETS = data.presets || {};
+
+          // Categorias
+          catFilter.innerHTML = '<option value="">TODAS AS CATEGORIAS (' + CATALOG.length + ')</option>';
+          (data.categorias || []).forEach(function (c) {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c.toUpperCase();
+            catFilter.appendChild(opt);
+          });
+
+          // Botões de Presets
+          const presetsBar = document.getElementById('cat-presets-bar');
+          presetsBar.innerHTML = '';
+          Object.keys(PRESETS).forEach(function (nomePreset) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'px-3 py-1.5 bg-panel-alt border-[1.5px] border-ink font-mono text-[11px] font-bold uppercase hover:bg-highlight hover:text-[#111111] transition-colors';
+            btn.textContent = nomePreset;
+            btn.addEventListener('click', function () {
+              state.order = PRESETS[nomePreset].map(function (it) { return { id: it.id, qty: it.qty }; });
+              const temPesado = state.order.some(function (o) {
+                const p = CATALOG_BY_ID[o.id];
+                return p && (p.fragil_ou_pesado || p.categoria === 'Material de Construção e Ferramentas');
+              });
+              syncCardboardControls(temPesado ? '11.80' : '6.50');
+              renderOrderLists();
+              requestOptimization();
+            });
+            presetsBar.appendChild(btn);
+          });
+
+          // Seleção inicial
+          state.order = (data.selecao_inicial || []).map(function (it) { return { id: it.id, qty: it.qty }; });
+          const iniPesado = state.order.some(function (o) {
+            const p = CATALOG_BY_ID[o.id];
+            return p && (p.fragil_ou_pesado || p.categoria === 'Material de Construção e Ferramentas');
+          });
+          syncCardboardControls(iniPesado ? '11.80' : '6.50');
+
+          populateCatalog();
+          renderOrderLists();
+          await requestOptimization();
+        } catch (err) {
+          statusEl.textContent = 'ERRO';
+          showAlert('Não foi possível carregar /api/catalogo: ' + err.message, false);
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
