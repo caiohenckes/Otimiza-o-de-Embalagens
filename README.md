@@ -81,27 +81,73 @@ No caso uniforme ($a = b = d = 2c$), recupera-se o modelo clássico $C(x,y,z) = 
 
 ## 5. Como Executar e Rodar os Testes
 
-Todos os comandos devem ser executados na raiz do repositório (`/home/caio/2o periodo/calculo2-embalagem`). Recomenda-se utilizar o ambiente virtual `.venv` do projeto (ou ativá-lo antes com `source .venv/bin/activate`).
+Execute todos os comandos a partir da raiz do repositório clonado (`Otimiza-o-de-Embalagens`).
+
+### Configuração inicial em outra máquina
+
+1. Clone o repositório e entre na pasta do projeto:
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd Otimiza-o-de-Embalagens
+```
+
+2. Crie e ative o ambiente virtual (`venv`):
+
+- **Linux / macOS:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+- **Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+- **Windows (Prompt de Comando / CMD):**
+```cmd
+python -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+3. Instale as dependências do projeto:
+```bash
+pip install -r requirements.txt
+```
 
 ### Suíte de testes unitários
+Com o ambiente virtual ativado:
 ```bash
 python3 -m unittest discover -s tests
 ```
-*(Com o ambiente virtual do projeto: `.venv/bin/python -m unittest discover -s tests -v`.)*
+*(No Windows, utilize `python -m unittest discover -s tests`.)*
 
 ### Dashboard Web (FastAPI + Front-end HTML/Tailwind/KaTeX)
 ```bash
-.venv/bin/uvicorn api_servidor:app --host 127.0.0.1 --port 8000 --reload
+uvicorn api_servidor:app --reload
 ```
 Acesse no navegador: `http://127.0.0.1:8000`
 
 ### Interface Streamlit (`app_embalagem.py`)
 ```bash
-.venv/bin/streamlit run app_embalagem.py
+streamlit run app_embalagem.py
 ```
 Acesse no navegador: `http://localhost:8501`
 
 ### Execução direta via terminal (modelo clássico + catálogo + PNGs)
 ```bash
-.venv/bin/python otimizacao_embalagem.py
+python3 otimizacao_embalagem.py
+```
+
+### Como alterar e testar
+- **Produtos, presets e perfis de papelão:** edite `catalogo_produtos.py` (mantenha 250 SKUs únicos com nomes de até 32 caracteres).
+- **Dashboard Web (layout, controles, gráficos SVG e KaTeX):** edite `frontend/index.html`.
+- **Rotas HTTP e contratos JSON (`/api/catalogo` e `/api/otimizar`):** edite `api_servidor.py`.
+- **Interface Streamlit:** edite `app_embalagem.py`.
+- **Núcleo matemático de Cálculo II:** concentrado em `otimizacao_embalagem.py` (evite alterações desnecessárias nas fórmulas e solucionadores).
+
+Após qualquer alteração, execute novamente a suíte de testes com o ambiente virtual ativado para garantir que o catálogo e o motor matemático continuam íntegros:
+```bash
+python3 -m unittest discover -s tests
 ```
