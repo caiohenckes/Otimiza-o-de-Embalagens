@@ -73,6 +73,7 @@ No caso uniforme ($a = b = d = 2c$), recupera-se o modelo clássico $C(x,y,z) = 
 | `catalogo_produtos.py` | Catálogo de 250 SKUs únicos (84 Escritório, 83 Construção, 83 Casa) com nomes $\le 32$ caracteres, presets de pedidos (`PRESETS_PEDIDOS`), perfis de papelão (`PERFIS_CUSTO_MERCADO`) e `calcular_restricoes_catalogo`. |
 | `api_servidor.py` | Servidor FastAPI que serve `frontend/` em `/` e expõe `GET /api/catalogo` e `POST /api/otimizar` conectados diretamente aos módulos Python reais. |
 | `frontend/index.html` | Dashboard web neo-brutalista (HTML + Tailwind CSS + SVG + KaTeX) com 5 módulos (`Otimização`, `Catálogo 250`, `Sensibilidade`, `Prova Lagrange`, `Logística`), edição/remoção individual de itens, controle de `shelfMax` e alternância `Modo Claro` / `Modo Escuro`. |
+| `web/` | Frontend interativo em Next.js + Tailwind CSS + KaTeX com background full-screen dia/noite e spotlight interativo acompanhando o cursor, consumo direto da API FastAPI (`/api/catalogo` e `/api/otimizar`) e renderização completa das provas matemáticas de Cálculo II (Lagrange, KKT, Hessiana Reduzida, Hessianas Orladas e validação `SLSQP`). |
 | `app_embalagem.py` | Interface interativa alternativa em Streamlit (tema industrial papelão kraft `caixa/ótima`, 3 abas, edição por linha, projeção 3D Matplotlib e alternância `Modo Claro` / `Modo Escuro`). |
 | `tests/test_otimizacao.py` | Suíte `unittest` validando os 250 SKUs, limite de caracteres dos nomes, presets, acionamento de reforço estrutural, Lagrange/KKT, Hessianas, casos inviáveis e concordância com `SLSQP`. |
 | `resumo_projeto_embalagem.pdf` | Documento técnico-matemático consolidado do projeto em formato PDF para apresentação e relatório. |
@@ -123,6 +124,20 @@ python3 -m unittest discover -s tests
 ```
 *(No Windows, utilize `python -m unittest discover -s tests`.)*
 
+### Frontend Next.js (`web/`) + Backend FastAPI (2 terminais)
+Requer **Node.js 18+** (recomendado Node.js 20+ para Next.js 16) e o ambiente virtual `.venv` do Python configurado.
+
+1. **Terminal 1 — Backend FastAPI** (na raiz do repositório, com o `.venv` ativado):
+```bash
+uvicorn api_servidor:app --reload --port 8000
+```
+
+2. **Terminal 2 — Frontend Next.js:**
+```bash
+cd web && npm install && npm run dev
+```
+Acesse no navegador: `http://localhost:3000` (ou `http://localhost:3001`, caso a porta 3000 esteja ocupada).
+
 ### Dashboard Web (FastAPI + Front-end HTML/Tailwind/KaTeX)
 ```bash
 uvicorn api_servidor:app --reload
@@ -142,7 +157,8 @@ python3 otimizacao_embalagem.py
 
 ### Como alterar e testar
 - **Produtos, presets e perfis de papelão:** edite `catalogo_produtos.py` (mantenha 250 SKUs únicos com nomes de até 32 caracteres).
-- **Dashboard Web (layout, controles, gráficos SVG e KaTeX):** edite `frontend/index.html`.
+- **Dashboard Web estático (layout, controles, gráficos SVG e KaTeX):** edite `frontend/index.html`.
+- **Frontend Next.js (galpão dia/noite, spotlight, solver e prova KaTeX):** edite os componentes em `web/app/`.
 - **Rotas HTTP e contratos JSON (`/api/catalogo` e `/api/otimizar`):** edite `api_servidor.py`.
 - **Interface Streamlit:** edite `app_embalagem.py`.
 - **Núcleo matemático de Cálculo II:** concentrado em `otimizacao_embalagem.py` (evite alterações desnecessárias nas fórmulas e solucionadores).
