@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  --background: #08080a;
+  --foreground: #f4f0eb;
+  --surface: #111014;
+  --accent-warm: #e6a38c;
+  --accent-rose: #c98674;
+  --muted: #9e9691;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulseAura {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.04);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-pulse-aura {
+  animation: pulseAura 8s ease-in-out infinite;
+}
+
+.ambient-grain {
+  background-image: radial-gradient(
+    rgba(255, 240, 232, 0.05) 1px,
+    transparent 0
+  );
+  background-size: 28px 28px;
+}
+
+.spotlight-reveal-layer {
+  --spot-x: -999px;
+  --spot-y: -999px;
+  --spot-r: 260px;
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 44%,
+    rgba(0, 0, 0, 0.52) 74%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.96) 44%,
+    rgba(0, 0, 0, 0.52) 74%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: opacity, mask-image, -webkit-mask-image;
+}
+
+.spotlight-edge-glow {
+  --spot-x: -999px;
+  --spot-y: -999px;
+  --spot-r: 260px;
+  background: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    rgba(255, 214, 184, 0) 0%,
+    rgba(255, 214, 184, 0) 58%,
+    rgba(230, 163, 140, 0.22) 82%,
+    rgba(230, 163, 140, 0.08) 93%,
+    rgba(230, 163, 140, 0) 100%
+  );
+  will-change: opacity, background;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-pulse-aura {
+    animation: none;
+  }
+}

@@ -15,6 +15,7 @@ from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -45,6 +46,19 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 app = FastAPI(
     title="CAIXA ÓTIMA — API de Otimização de Embalagens (Cálculo II)",
     version="2.4.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -492,6 +506,11 @@ def otimizar_embalagem(req: OtimizacaoRequest) -> dict:
                 "a": round(a, 4),
                 "b": round(b, 4),
                 "d": round(d, 4),
+                "custo_base": round(custos.custo_base, 4),
+                "custo_tampa": round(custos.custo_tampa, 4),
+                "custo_lateral_x": round(custos.custo_lateral_x, 4),
+                "custo_lateral_y": round(custos.custo_lateral_y, 4),
+                "fator_aba_tampa": round(custos.fator_aba_tampa, 4),
             },
             "lambda_m3": round(ana["lambda_opt"], 4),
             "preco_sombra_por_litro": round(ana["preco_sombra_por_litro"], 5),
@@ -501,6 +520,7 @@ def otimizar_embalagem(req: OtimizacaoRequest) -> dict:
             "grad_c": [round(float(v), 5) for v in grad_c],
             "grad_g": [round(float(v), 6) for v in grad_g],
             "hessiana_reduzida": [[round(float(v), 4) for v in row] for row in h3d["hessiana_reduzida"]],
+            "f_xx": round(float(h3d["f_xx"]), 4),
             "det_hessiana_reduzida": round(float(h3d["det_hessiana_reduzida"]), 4),
             "autovalores_reduzida": [round(float(v), 4) for v in h3d["autovalores_reduzida"]],
             "hessiana_orlada_3d": [[round(float(v), 5) for v in row] for row in h3d["hessiana_orlada"]],
